@@ -1,4 +1,3 @@
-# Set up paths before loading completions and fzf, including on the first run.
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 typeset -U path fpath
 if [[ $OSTYPE == darwin* ]]; then
@@ -11,7 +10,9 @@ else
   export BROWSER=xdg-open
   alias l='ls -lah --color=auto --group-directories-first'
 fi
-path=("$HOME/.local/bin" "$HOME/.opencode/bin" $path /usr/local/go/bin(N-/))
+# Prefer packages installed by the system or Homebrew over standalone copies.
+path=(${path:#$HOME/.local/bin})
+path=(${path:#$HOME/.opencode/bin} "$HOME/.local/bin" "$HOME/.opencode/bin" /usr/local/go/bin(N-/))
 
 # shell
 PROMPT='%F{#9ccfd8}%~%f${vcs_info_msg_0_} %F{#eb6f92}$%f '
@@ -19,16 +20,13 @@ PROMPT='%F{#9ccfd8}%~%f${vcs_info_msg_0_} %F{#eb6f92}$%f '
 autoload -Uz compinit vcs_info
 compinit
 
-# autocomplete
-if command -v kubectl &>/dev/null; then
-  source <(kubectl completion zsh)
-fi
-if command -v helm &>/dev/null; then
-  source <(helm completion zsh)
-fi
-if command -v argo &>/dev/null; then
-  source <(argo completion zsh)
-fi
+# Load completions only for tools available on this machine.
+for cli in kubectl helm argo; do
+  if (( $+commands[$cli] )); then
+    source <("$cli" completion zsh)
+  fi
+done
+unset cli
 
 # git
 precmd() { vcs_info }
@@ -36,34 +34,33 @@ zstyle ':vcs_info:git:*' formats ' %F{#f6c177}(%b)%f'
 setopt PROMPT_SUBST
 
 # general
-if [[ -o zle && -t 0 ]] && (( $+commands[fzf] )); then
-  source <(fzf --zsh 2>/dev/null)
-fi
-
 export LANG="${LANG:-en_US.UTF-8}"
 export VISUAL="nvim"
+export EDITOR="$VISUAL"
 export DOCKER_COMMAND=podman
-
 if [[ -n $SSH_CONNECTION ]] && (( $+commands[vim] )); then
-  export EDITOR='vim'
-else
-  export EDITOR="$VISUAL"
+  export EDITOR=vim
 fi
+
 HISTFILE=$HOME/.zsh_history
-HISTFILESIZE=100000
 HISTSIZE=100000
 SAVEHIST=500000
 setopt EXTENDED_HISTORY
 setopt SHARE_HISTORY
-export FZF_DEFAULT_COMMAND="find . -name '.*' ! -name . -prune -o -print"
-fzf_cd() {
-  local dir
-  dir=$(find . -name '.*' ! -name . -prune -o -type d -print | fzf) || return 1
-  cd -- "$dir" || return 1
-  zle reset-prompt
-}
-zle -N fzf_cd_widget fzf_cd
-bindkey '^E' fzf_cd_widget
+
+if [[ -o zle && -t 0 ]] && (( $+commands[fzf] )); then
+  source <(fzf --zsh 2>/dev/null)
+  export FZF_DEFAULT_COMMAND="find . -name '.*' ! -name . -prune -o -print"
+  fzf_cd() {
+    local dir
+    dir=$(find . -name '.*' ! -name . -prune -o -type d -print | fzf) || return 1
+    cd -- "$dir" || return 1
+    zle reset-prompt
+  }
+  zle -N fzf_cd_widget fzf_cd
+  bindkey '^E' fzf_cd_widget
+fi
+
 autoload -U edit-command-line
 zle -N edit-command-line
 bindkey "^X^E" edit-command-line
@@ -73,5 +70,5 @@ zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=
 # aliases
 alias v="nvim"
 alias lg="lazygit"
-alias k="kubectl"
-alias docker="podman"
+alias k=kubectl
+alias docker=podman

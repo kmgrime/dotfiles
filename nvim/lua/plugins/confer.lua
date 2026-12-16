@@ -1,12 +1,8 @@
 return {
   {
-    dir = vim.fn.stdpath("config") .. "/lua/plugins/confer-nvim",
-    name = "confer-nvim",
+    "kmgrime/confer-nvim",
     event = "VeryLazy",
     opts = {},
-    config = function(_, opts)
-      require("confer").setup(opts)
-    end,
   },
 
   -- Optional: register <leader>o group label in which-key
