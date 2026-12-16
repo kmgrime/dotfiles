@@ -1,9 +1,15 @@
+-- Move lines
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move line up" })
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move line down" })
 
-vim.keymap.set("n", "<leader>1", "1gt", { desc = "Go to tab 1" })
-vim.keymap.set("n", "<leader>2", "2gt", { desc = "Go to tab 2" })
-vim.keymap.set("n", "<leader>3", "3gt", { desc = "Go to tab 3" })
-vim.keymap.set("n", "<leader>4", "4gt", { desc = "Go to tab 4" })
-vim.keymap.set("n", "<leader>5", "5gt", { desc = "Go to tab 5" })
-vim.keymap.set("n", "<leader>q", ":bd<CR>", { desc = "Close buffer" })
+-- Open Lazygit with LazyVim's built-in Snacks integration
+vim.keymap.set("n", "<leader>lg", function()
+  Snacks.lazygit({ cwd = LazyVim.root.git() })
+end, { desc = "Lazygit (Root Dir)" })
+
+-- Jump to buffers by their position in the bufferline
+for i = 1, 9 do
+  vim.keymap.set("n", "<leader>" .. i, function()
+    require("bufferline").go_to(i, true)
+  end, { desc = "Go to buffer " .. i })
+end

@@ -1,15 +1,52 @@
 # theme
-theme = Rose Pine
-command = /bin/zsh
+theme = Rose Pine Moon
+# theme = eink
+# theme = gruvbox-dark-soft
+command = zsh
+
+# colors
+# eink: background = #17191d
+# eink: foreground = #d2d4d9
+# eink: cursor-color = #d2d4d9
+# eink: cursor-text = #17191d
+# eink: selection-background = #394454
+# eink: selection-foreground = #d2d4d9
+# eink: palette = 0=#45484f
+# eink: palette = 1=#dc8c95
+# eink: palette = 2=#a6bd91
+# eink: palette = 3=#d8be87
+# eink: palette = 4=#96b2d7
+# eink: palette = 5=#b5a2ce
+# eink: palette = 6=#8cbdc3
+# eink: palette = 7=#d2d4d9
+# eink: palette = 8=#818793
+# eink: palette = 9=#f0a5ad
+# eink: palette = 10=#bad5a2
+# eink: palette = 11=#ead2a1
+# eink: palette = 12=#b0cbef
+# eink: palette = 13=#cbb7e6
+# eink: palette = 14=#a4d5db
+# eink: palette = 15=#f0f0f2
 
 # font
-font-family = UbuntuMono Nerd Font
-font-size = "14"
+font-family = JetBrainsMono Nerd Font Mono
+font-family-bold = JetBrainsMono Nerd Font Mono
+font-family-italic = JetBrainsMono Nerd Font Mono
+font-family-bold-italic = JetBrainsMono Nerd Font Mono
+font-style = Medium
+font-style-bold = Bold
+font-style-italic = Italic
+font-style-bold-italic = Bold Italic
+font-synthetic-style = false
+font-size = "12"
 
 # window
-background-opacity = "0.93"
-background-blur = true
+background-opacity = "0.95"
+background-blur = "8"
+window-decoration = false
 window-theme = system
+cursor-style-blink = true
+scrollbar = never
 
 # disable font ligatures
 font-feature = -calt

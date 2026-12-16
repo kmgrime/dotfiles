@@ -1,0 +1,108 @@
+---
+# K9s Solarized Skin Contributed by [@graelo](graelo@grael.cc)
+# tcell names for the 16 ANSI colors in https://ethanschoonover.com/solarized/
+base03: &base03 gray  # brightblack
+base02: &base02 black
+base01: &base01 lime  # brightgreen
+base00: &base00 yellow  # brightyellow
+base0: &base0 blue  # brightblue
+base1: &base1 aqua  # brightcyan
+base2: &base2 silver  # white
+base3: &base3 white  # brightwhite
+yellow: &yellow olive  # #b58900
+orange: &orange red  # #cb4b16
+red: &red maroon  # #dc322f
+magenta: &magenta purple  # #d33682
+violet: &violet fuchsia  # #6c71c4
+blue: &blue navy  # #268bd2
+cyan: &cyan teal  # #2aa198
+green: &green green  # #859900
+
+background: &background default  # transparent
+foreground: &foreground yellow  # base00
+current_line: &current_line white  # base2
+selection: &selection silver  # base2
+comment: &comment aqua  # base1
+
+k9s:
+  body:
+    fgColor: *foreground
+    bgColor: *background
+    logoColor: *magenta
+  prompt:
+    fgColor: *foreground
+    bgColor: *background
+    suggestColor: *orange
+  info:
+    fgColor: *blue
+    sectionColor: *foreground
+  dialog:
+    fgColor: *foreground
+    bgColor: *background
+    buttonFgColor: *foreground
+    buttonBgColor: *magenta
+    buttonFocusFgColor: *base2
+    buttonFocusBgColor: *cyan
+    labelFgColor: *orange
+    fieldFgColor: *foreground
+  frame:
+    border:
+      fgColor: *selection
+      focusColor: *foreground
+    menu:
+      fgColor: *foreground
+      keyColor: *blue
+      numKeyColor: *green
+    crumbs:
+      fgColor: *base2
+      bgColor: *base0
+      activeColor: *blue
+    status:
+      newColor: *base00
+      modifyColor: *blue
+      addColor: *yellow
+      errorColor: *red
+      highlightColor: *orange
+      killColor: *violet
+      completedColor: *green
+    title:
+      fgColor: *foreground
+      bgColor: *background
+      highlightColor: *blue
+      counterColor: *magenta
+      filterColor: *magenta
+  views:
+    charts:
+      bgColor: default
+      defaultDialColors:
+        - *blue
+        - *red
+      defaultChartColors:
+        - *blue
+        - *red
+    table:
+      fgColor: *foreground
+      bgColor: *background
+      cursorFgColor: *base2
+      cursorBgColor: *background
+      markColor: *magenta
+      header:
+        fgColor: *foreground
+        bgColor: *background
+        sorterColor: *magenta
+    xray:
+      fgColor: *foreground
+      bgColor: *background
+      cursorColor: *current_line
+      graphicColor: *blue
+      showIcons: false
+    yaml:
+      keyColor: *green
+      colonColor: *base02
+      valueColor: *foreground
+    logs:
+      fgColor: *foreground
+      bgColor: *background
+      indicator:
+        fgColor: *foreground
+        bgColor: *selection

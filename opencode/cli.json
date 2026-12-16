@@ -1,15 +1,33 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "theme": {
-    "name": "system"
+    "name": "rose-pine-moon",
+    "mode": "dark"
   },
   "diffs": {
-    "wrap": "word"
+    "wrap": "word",
+    "view": "auto"
   },
   "session": {
-    "sidebar": "auto",
+    "sidebar": "hide",
     "scrollbar": false,
-    "thinking": "show"
+    "thinking": "hide",
+    "markdown": "rendered",
+    "grouping": "auto",
+    "verbosity": "medium",
+    "image_preview": false,
+    "tps": true
   },
-  "animations": true
+  "animations": true,
+  "tabs": {
+    "mode": "off",
+    "indicators": "status"
+  },
+  "attention": {
+    "sound": true,
+    "volume": 0.4
+  },
+  "plugins": [
+    "./plugins/tmux-status"
+  ]
 }

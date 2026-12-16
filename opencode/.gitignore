@@ -1,5 +1,13 @@
-node_modules/
-package.json
-package-lock.json
-bun.lock
-service.json
+# Only the portable terminal UI belongs in this checkout.
+/*
+!/.gitignore
+!/cli.json
+!/themes/
+/themes/*
+!/themes/rose-pine-moon.json
+!/themes/transparent.json
+!/plugins/
+/plugins/*
+!/plugins/tmux-status/
+/plugins/tmux-status/*
+!/plugins/tmux-status/tui.ts
