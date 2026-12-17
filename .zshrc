@@ -10,9 +10,14 @@ else
   export BROWSER=xdg-open
   alias l='ls -lah --color=auto --group-directories-first'
 fi
-# Prefer packages installed by the system or Homebrew over standalone copies.
+# Keep system packages ahead of unrelated standalone copies in ~/.local/bin.
 path=(${path:#$HOME/.local/bin})
 path=(${path:#$HOME/.opencode/bin} "$HOME/.local/bin" "$HOME/.opencode/bin" /usr/local/go/bin(N-/))
+if [[ $OSTYPE == linux* ]]; then
+  # Only the release commands managed by the installer get shortcuts in ~/bin.
+  path=("$HOME/bin" "$HOME/.opencode/bin" $path)
+  rehash
+fi
 
 # shell
 PROMPT='%F{#9ccfd8}%~%f${vcs_info_msg_0_} %F{#eb6f92}$%f '
@@ -21,7 +26,7 @@ autoload -Uz compinit vcs_info
 compinit
 
 # Load completions only for tools available on this machine.
-for cli in kubectl helm argo; do
+for cli in kubectl helm argo k9s; do
   if (( $+commands[$cli] )); then
     source <("$cli" completion zsh)
   fi

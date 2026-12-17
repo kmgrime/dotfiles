@@ -1,23 +1,57 @@
 # Dotfiles
 
-Ghostty, tmux, Neovim, Zsh, OpenCode and lazygit.
+Keep the checkout at `~/git/dotfiles`. The installer links the configuration
+files and both update commands directly to it.
 
 ```sh
-./install.sh               # Install available packages and link configs
-./install.sh --links-only  # Just link configs
-update                     # Run the platform's package updates
+./install.sh               # Install the tools and link the configuration
+./install.sh --links-only  # Link configs and existing tools without downloading
+./install.sh --check       # Verify the links, executable paths and local versions
+update                     # Update packages and tools
 ```
 
-Keep this checkout in place. The installer links your configs and
-`~/.local/bin/update` to it. Existing files are saved in adjacent `.bak.*`
-directories. Open a new Zsh session after setup.
+Open a new Zsh session after installation. In an existing Zsh pane, run
+`source ~/.zshrc` to load the new search order and clear cached commands.
+`~/.local/bin/update` and `~/scripts/update.sh` both point to `update.sh`.
 
-`update` runs DNF on Fedora, APT on Ubuntu/Debian, pacman on Arch, or Homebrew
-for macOS formulae and casks. Only packages from configured sources are managed.
-Standalone installs need their own updates.
+## Linux (amd64 and arm64)
+
+| Programs | Installation and updates |
+| --- | --- |
+| Ghostty, tmux, Zsh, Git, GCC, Lua, tree, Helm and prerequisites | Configured DNF (Fedora), APT (Ubuntu/Debian) or pacman (Arch) repositories, where available |
+| Neovim, lazygit, k9s, fzf, bat, Fastfetch, ripgrep (`rg`), Tree-sitter | Latest stable GitHub releases |
+| Go and gofmt | Stable Linux archive from go.dev |
+| OpenCode | Verified v2 CLI from opencode.ai if missing; `opencode upgrade` on update |
+| Existing Flatpak apps | `flatpak update` when Flatpak is installed |
+
+Both entry points use `scripts/linux-tools.sh`. It checks each archive's SHA-256
+and the executable version before switching links. Versioned installations stay
+under `~/.local/opt`, including the Neovim runtime and Go toolchain. For example:
+
+```text
+~/bin/k9s -> ~/.local/bin/k9s -> ~/.local/opt/k9s/linux-amd64-<version>/bin/k9s
+```
+
+Zsh puts `~/bin` and `~/.opencode/bin` first. Other programs in `~/.local/bin`
+stay behind system packages. The installer refuses to replace unrelated tool
+links. A failed update leaves the last working release of that tool in place,
+continues with other tools and returns a nonzero status.
+
+On Fedora, `update` excludes the GitHub tools from DNF upgrades. After the
+system and tool updates succeed, DNF offers to remove any duplicate RPMs.
+Review the transaction before confirming: this can remove packaged completions
+and invalidate a pending offline update. Apply queued system updates first.
+
+## Configuration and other platforms
+
+Conflicting configuration files are saved in adjacent `.bak.*` directories.
+On macOS the installer and updater use Homebrew formulae and casks.
 
 LazyVim requires Git and Neovim 0.11.2 or newer. Ghostty uses JetBrainsMono
 Nerd Font Mono.
 
 OpenCode links only its CLI preferences, themes and tmux status plugin.
 The full Zsh configuration lives in `.zshrc`, linked to `~/.zshrc`.
+
+Run `bash tests/linux.sh` for an offline test with a temporary home, local
+release fixtures and simulated package managers.
