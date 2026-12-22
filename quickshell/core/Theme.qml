@@ -3,22 +3,22 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    // Rose Pine Main palette (https://rosepinetheme.com/palette)
-    readonly property color base:          "#191724"
-    readonly property color surface:       "#1f1d2e"
-    readonly property color overlay:       "#26233a"
-    readonly property color muted:         "#6e6a86"
-    readonly property color subtle:        "#908caa"
-    readonly property color text:          "#e0def4"
-    readonly property color love:          "#eb6f92"
-    readonly property color gold:          "#f6c177"
-    readonly property color rose:          "#ebbcba"
-    readonly property color pine:          "#31748f"
-    readonly property color foam:          "#9ccfd8"
-    readonly property color iris:          "#c4a7e7"
-    readonly property color highlightLow:  "#21202e"
-    readonly property color highlightMed:  "#403d52"
-    readonly property color highlightHigh: "#524f67"
+    // Neutral monochrome palette (black, white, and grey)
+    readonly property color base:          "#0c0c0c"
+    readonly property color surface:       "#161616"
+    readonly property color overlay:       "#282828"
+    readonly property color muted:         "#666666"
+    readonly property color subtle:        "#9a9a9a"
+    readonly property color text:          "#f0f0f0"
+    readonly property color love:          "#d4d4d4"
+    readonly property color gold:          "#b8b8b8"
+    readonly property color rose:          "#ffffff"
+    readonly property color pine:          "#a8a8a8"
+    readonly property color foam:          "#e4e4e4"
+    readonly property color iris:          "#c8c8c8"
+    readonly property color highlightLow:  "#1c1c1c"
+    readonly property color highlightMed:  "#383838"
+    readonly property color highlightHigh: "#525252"
 
     // Surfaces
     readonly property color barBg:         Qt.alpha(base, 0.65)

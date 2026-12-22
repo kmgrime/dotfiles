@@ -155,16 +155,17 @@ hl.config({
 
 hl.config({
     input = {
-        kb_layout    = "no",
-        kb_variant   = "",
-        kb_model     = "",
-        kb_options   = "",
-        kb_rules     = "",
-        follow_mouse = 1,
-        sensitivity  = 0,
+        kb_layout      = "no",
+        kb_variant     = "",
+        kb_model       = "",
+        kb_options     = "",
+        kb_rules       = "",
+        follow_mouse   = 1,
+        sensitivity    = 0,
+        natural_scroll = true,
 
         touchpad = {
-            natural_scroll = false,
+            natural_scroll = true,
         },
     },
 })
