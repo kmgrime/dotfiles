@@ -53,5 +53,26 @@ Nerd Font Mono.
 OpenCode links only its CLI preferences, themes and tmux status plugin.
 The full Zsh configuration lives in `.zshrc`, linked to `~/.zshrc`.
 
+### Hyprland & Quickshell (Fedora and Arch Linux)
+
+On Linux, `install.sh` links `hypr/`, `quickshell/`, `quickshell-lock/`, and
+`systemd/user/hyprland-session.target` into `~/.config` and installs the desktop
+packages (Hyprland 0.57+ Lua config, Quickshell 0.3+ bar/launcher/OSD/lockscreen,
+`grim` + `slurp` + `wl-clipboard`, `brightnessctl`, `playerctl`, `wireplumber`,
+`upower`, `bluez`, `nm-connection-editor`, and tray libraries):
+
+- **Fedora:** `install.sh` automatically enables the `sdegler/hyprland`,
+  `errornointernet/quickshell`, and `scottames/ghostty` COPRs and installs the
+  RPMs (`tuned-ppd`, `NetworkManager`, `python3`, etc.). Because JetBrainsMono
+  Nerd Font is not in the default Fedora repos, install it manually from
+  [ryanoasis/nerd-fonts](https://github.com/ryanoasis/nerd-fonts/releases) into
+  `~/.local/share/fonts/JetBrainsMono` and run `fc-cache -fv`.
+- **Arch Linux:** All packages (including `hyprland`, `quickshell`, `ghostty`,
+  `power-profiles-daemon`, and `ttf-jetbrains-mono-nerd`) are installed from
+  official `[extra]` via `pacman`. Enable system services once if needed:
+  `sudo systemctl enable --now NetworkManager bluetooth power-profiles-daemon`.
+- **Wallpaper:** Place or symlink your wallpaper at `~/.config/background` (used
+  by both `hyprpaper` and `quickshell-lock`).
+
 Run `bash tests/linux.sh` for an offline test with a temporary home, local
 release fixtures and simulated package managers.

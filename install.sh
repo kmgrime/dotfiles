@@ -18,12 +18,36 @@ fi
 
 if [[ $mode == install ]]; then
   apps=(ghostty tmux zsh git gcc tree helm ca-certificates curl jq tar gzip coreutils diffutils gawk)
+  hypr_common=(
+    hyprland hyprpaper hypridle hyprlock hyprpolkitagent
+    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+    quickshell grim slurp wl-clipboard
+    brightnessctl playerctl wireplumber upower bluez
+    nm-connection-editor libappindicator-gtk3 libdbusmenu-gtk3
+    glib2 util-linux
+  )
+  fedora_hypr=(
+    "${hypr_common[@]}"
+    NetworkManager tuned-ppd python3
+  )
+  arch_hypr=(
+    "${hypr_common[@]}"
+    networkmanager power-profiles-daemon pipewire pipewire-pulse
+    bluez-utils python ttf-jetbrains-mono-nerd
+  )
   os=$(uname -s)
   if [[ $os == Linux ]]; then os=$(sed -n 's/^ID=//p' /etc/os-release | tr -d '"'); fi
   case $os in
     fedora)
-      if ! rpm -q --quiet "${apps[@]}" lua; then
-        sudo dnf install --skip-unavailable "${apps[@]}" lua
+      for copr in sdegler/hyprland errornointernet/quickshell scottames/ghostty; do
+        owner=${copr%/*}
+        project=${copr#*/}
+        if [[ ! -e /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:$owner:$project.repo ]]; then
+          sudo dnf copr enable -y "$copr"
+        fi
+      done
+      if ! rpm -q --quiet "${apps[@]}" lua "${fedora_hypr[@]}"; then
+        sudo dnf install --skip-unavailable "${apps[@]}" lua "${fedora_hypr[@]}"
       fi ;;
     ubuntu|debian)
       sudo apt-get update
@@ -36,7 +60,7 @@ if [[ $mode == install ]]; then
         fi
       done
       if (( ${#available[@]} )); then sudo apt-get install "${available[@]}"; fi ;;
-    arch) sudo pacman -S --needed "${apps[@]}" lua ;;
+    arch) sudo pacman -S --needed "${apps[@]}" lua "${arch_hypr[@]}" ;;
     Darwin)
       brew install --formula --force-bottle tmux neovim zsh opencode lazygit
       brew install --cask ghostty ;;
@@ -94,6 +118,11 @@ for cmd in "$HOME/.local/bin/update" "$config/tmux/status-right.sh" "$config/tmu
   [[ -x $cmd ]] || { echo "Not executable: $cmd" >&2; exit 1; }
 done
 if [[ $(uname -s) == Linux ]]; then
+  link hypr
+  link quickshell
+  link quickshell-lock
+  link systemd/user/hyprland-session.target
+  [[ -x $config/hypr/screenshot.sh ]] || { echo "Not executable: $config/hypr/screenshot.sh" >&2; exit 1; }
   "$BASH" "$repo/scripts/linux-tools.sh" "$mode"
 fi
 if [[ $mode == check ]]; then
@@ -101,4 +130,29 @@ if [[ $mode == check ]]; then
   echo "Verified links and commands from $repo"
 else
   echo 'Configs linked. Open a new Zsh session to use the updated commands.'
+  if [[ $mode == install ]]; then
+    case ${os:-} in
+      fedora)
+        cat <<'EOF'
+
+Hyprland & Quickshell post-install (Fedora):
+  1. Install JetBrainsMono Nerd Font (not in default Fedora repos):
+     Download JetBrainsMono.tar.xz from https://github.com/ryanoasis/nerd-fonts/releases,
+     extract into ~/.local/share/fonts/JetBrainsMono, and run: fc-cache -fv
+  2. Set a wallpaper image at ~/.config/background (used by hyprpaper and quickshell-lock).
+  3. Log out and select Hyprland at your display manager.
+EOF
+        ;;
+      arch)
+        cat <<'EOF'
+
+Hyprland & Quickshell post-install (Arch Linux):
+  1. Enable system services if not already active:
+     sudo systemctl enable --now NetworkManager bluetooth power-profiles-daemon
+  2. Set a wallpaper image at ~/.config/background (used by hyprpaper and quickshell-lock).
+  3. Log out and select Hyprland (or run start-hyprland from a TTY).
+EOF
+        ;;
+    esac
+  fi
 fi
