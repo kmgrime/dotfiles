@@ -8,6 +8,7 @@ ShellRoot {
             required property ShellScreen modelData
             screen: modelData
             launcherOpen: launcher.open
+            sniBackdrop: sniMenu
         }
     }
 
@@ -16,4 +17,10 @@ ShellRoot {
     }
 
     Osd {}
+
+    Notifications {}
+
+    SniMenuBackdrop {
+        id: sniMenu
+    }
 }

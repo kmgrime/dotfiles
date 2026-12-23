@@ -32,6 +32,7 @@ PanelWindow {
     property Item trayMenuAnchorItem: null
     property string trayMenuTitle: ""
     property bool launcherOpen: false
+    property var sniBackdrop: null
     onLauncherOpenChanged: {
         if (launcherOpen) activePopup = ""
     }
@@ -224,6 +225,22 @@ PanelWindow {
                                             bar.trayMenuAnchorItem = trayBtn
                                             bar.trayMenuTitle = modelData.tooltipTitle || modelData.title || ""
                                             bar.activePopup = "tray"
+                                        }
+                                    } else {
+                                        bar.activePopup = ""
+                                        const pt = trayBtn.mapToItem(null, mouse.x, mouse.y)
+                                        const monX = bar.hyprMonitor ? bar.hyprMonitor.x : 0
+                                        const monY = bar.hyprMonitor ? bar.hyprMonitor.y : 0
+                                        if (bar.sniBackdrop) {
+                                            bar.sniBackdrop.openMenu(
+                                                modelData.id || "",
+                                                modelData.title || "",
+                                                bar.screen ? bar.screen.name : "",
+                                                pt.x,
+                                                bar.height,
+                                                monX + pt.x,
+                                                monY + bar.height
+                                            )
                                         }
                                     }
                                 } else if (mouse.button === Qt.MiddleButton) {
