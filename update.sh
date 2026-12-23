@@ -10,7 +10,7 @@ if [[ $os == Linux ]]; then os=$(sed -n 's/^ID=//p' /etc/os-release | tr -d '"')
 status=0
 case $os in
   fedora)
-    rpms=(k9s neovim lazygit fzf bat fastfetch ripgrep tree-sitter-cli)
+    rpms=(tmux k9s neovim lazygit fzf bat fastfetch ripgrep tree-sitter-cli)
     sudo dnf update --exclude="$(IFS=,; echo "${rpms[*]}")" || status=$? ;;
   ubuntu|debian)
     { sudo apt-get update && sudo apt-get upgrade; } || status=$? ;;

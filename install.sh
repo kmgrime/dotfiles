@@ -17,7 +17,7 @@ if [[ -L $config/opencode ]]; then
 fi
 
 if [[ $mode == install ]]; then
-  apps=(ghostty tmux zsh git gcc tree helm ca-certificates curl jq tar gzip coreutils diffutils gawk)
+  apps=(ghostty zsh git gcc tree helm ca-certificates curl jq tar gzip coreutils diffutils gawk)
   hypr_common=(
     hyprland hyprpaper hypridle hyprlock hyprpolkitagent
     xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
@@ -32,6 +32,7 @@ if [[ $mode == install ]]; then
   )
   arch_hypr=(
     "${hypr_common[@]}"
+    hyprshutdown
     networkmanager power-profiles-daemon pipewire pipewire-pulse
     bluez-utils python ttf-jetbrains-mono-nerd
   )
@@ -60,7 +61,14 @@ if [[ $mode == install ]]; then
         fi
       done
       if (( ${#available[@]} )); then sudo apt-get install "${available[@]}"; fi ;;
-    arch) sudo pacman -S --needed "${apps[@]}" lua "${arch_hypr[@]}" ;;
+    arch)
+      arch_cli=()
+      for pkg in lazygit k9s fzf bat fastfetch ripgrep tree-sitter-cli go; do
+        if pacman -Qq "$pkg" >/dev/null 2>&1 || pacman -Si "$pkg" >/dev/null 2>&1; then
+          arch_cli+=("$pkg")
+        fi
+      done
+      sudo pacman -S --needed "${apps[@]}" lua "${arch_cli[@]}" "${arch_hypr[@]}" ;;
     Darwin)
       brew install --formula --force-bottle tmux neovim zsh opencode lazygit
       brew install --cask ghostty ;;

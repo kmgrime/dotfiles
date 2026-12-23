@@ -23,8 +23,14 @@ case ${0##*/} in
   uname)
     if [[ $1 == -s ]]; then echo "${KERNEL:-Linux}"; else echo "${CPU:-x86_64}"; fi ;;
   sed)
-    if [[ ${!#} == /etc/os-release ]]; then echo fedora; else exec /usr/bin/sed "$@"; fi ;;
+    if [[ ${!#} == /etc/os-release ]]; then echo "${OS_ID:-fedora}"; else exec /usr/bin/sed "$@"; fi ;;
   rpm) [[ $* == '-q --quiet fzf' || $* == '-q --quiet k9s' ]] ;;
+  pacman)
+    case $1 in
+      -Qq) exit 1 ;;
+      -Si) [[ ${2:-} != "${PACMAN_MISSING:-}" ]] ;;
+      *) exit 1 ;;
+    esac ;;
   sudo|brew|flatpak)
     echo "${0##*/} $*" >> "$FIXTURE/log"
     if [[ $* == 'dnf update '* ]]; then exit "${PACKAGE_RC:-0}"; fi ;;
@@ -45,17 +51,20 @@ case ${0##*/} in
 esac
 EOF
 chmod +x "$tmp/bin/mock"
-for cmd in uname sed rpm sudo brew flatpak curl; do ln -s mock "$tmp/bin/$cmd"; done
+for cmd in uname sed rpm pacman sudo brew flatpak curl; do ln -s mock "$tmp/bin/$cmd"; done
 
 # Each tool gets its actual archive layout. Scripts replace the downloaded executables.
 fixture() {
   local tool=$1 source=$2 asset=$3 tag=$4 prefix=${5:-} hash
   local tree="$tmp/files/$tool-$version" member=$tool
   mkdir -p "$tree/$prefix"
+  local ver=$version
+  if [[ $tool == tmux ]]; then ver=${version%.*}; ver="${ver}a"; fi
   cat > "$tree/$prefix$tool" <<EOF
 #!/bin/sh
 if [ "\$1" = upgrade ]; then echo 'opencode upgrade' >> "\$FIXTURE/log"; exit 0; fi
-echo 'Version v$version'
+if [ "\$1" = -V ]; then echo 'tmux $ver'; exit 0; fi
+echo 'Version v$ver'
 EOF
   chmod 755 "$tree/$prefix$tool"
   case $tool in
@@ -82,7 +91,9 @@ releases() {
   if [[ $arch == arm64 ]]; then
     cpu=arm64 triple=aarch64-unknown-linux-gnu node=arm64 ff=aarch64 cli=arm64
   elif ! grep -qw avx2 /proc/cpuinfo; then cli=x64-baseline; fi
+  local tmux_ver="${version%.*}a"
   fixture nvim neovim "nvim-linux-$cpu.tar.gz" "v$version" nvim/bin/
+  fixture tmux tmux "tmux-$tmux_ver-linux-$cpu.tar.gz" "v$tmux_ver"
   fixture lazygit jesseduffield "lazygit_${version}_linux_$cpu.tar.gz" "v$version"
   fixture k9s derailed "k9s_Linux_$arch.tar.gz" "v$version"
   fixture fzf junegunn "fzf-$version-linux_$arch.tar.gz" "v$version"
@@ -109,13 +120,13 @@ chmod +x "$HOME/.local/bin/k9s"
 "$install"
 "$install" --check
 grep -q 'v1.9.0' "$HOME"/.local/bin/k9s.bak.*/k9s
-grep -q '^sudo dnf install .*ghostty tmux zsh git gcc tree helm ' "$tmp/log"
-for cmd in nvim lazygit k9s fzf bat fastfetch rg tree-sitter go gofmt; do
+grep -q '^sudo dnf install .*ghostty zsh git gcc tree helm ' "$tmp/log"
+for cmd in nvim tmux lazygit k9s fzf bat fastfetch rg tree-sitter go gofmt; do
   [[ -L $HOME/bin/$cmd && -L $HOME/.local/bin/$cmd && -x $HOME/bin/$cmd ]]
 done
 : > "$tmp/log"
 "$HOME/scripts/update.sh"
-grep -qx 'sudo dnf update --exclude=k9s,neovim,lazygit,fzf,bat,fastfetch,ripgrep,tree-sitter-cli' "$tmp/log"
+grep -qx 'sudo dnf update --exclude=tmux,k9s,neovim,lazygit,fzf,bat,fastfetch,ripgrep,tree-sitter-cli' "$tmp/log"
 grep -qx 'sudo dnf remove --no-autoremove k9s fzf' "$tmp/log"
 grep -qx 'flatpak update' "$tmp/log"
 grep -qx 'opencode upgrade' "$tmp/log"
@@ -161,3 +172,23 @@ echo 'PASS: shadowed commands detected and unrelated shortcuts preserved'
 KERNEL=Darwin "$update"
 [[ $(cat "$tmp/log") == $'brew update\nbrew upgrade --formula --force-bottle\nbrew upgrade --cask --greedy' ]]
 echo 'PASS: macOS remains Homebrew-only'
+
+# Arch prefers pacman when available, falls back to tarball if unavailable,
+# and keeps only nvim, tmux and opencode tarball-native.
+releases 2.2.0 amd64
+arch_home="$tmp/arch home"
+arch_cfg="$tmp/arch config"
+mkdir -p "$arch_home/scripts" "$arch_cfg"/{opencode,ghostty}
+: > "$tmp/log"
+HOME="$arch_home" XDG_CONFIG_HOME="$arch_cfg" PATH="$arch_home/bin:$arch_home/.opencode/bin:$tmp/bin:$arch_home/.local/bin"   OS_ID=arch PACMAN_MISSING=bat "$install"
+HOME="$arch_home" XDG_CONFIG_HOME="$arch_cfg" PATH="$arch_home/bin:$arch_home/.opencode/bin:$tmp/bin:$arch_home/.local/bin"   OS_ID=arch PACMAN_MISSING=bat "$install" --check
+grep -q '^sudo pacman -S --needed .*lazygit k9s fzf fastfetch ripgrep tree-sitter-cli go ' "$tmp/log"
+if grep -q '^sudo pacman -S --needed .* bat ' "$tmp/log"; then exit 1; fi
+for cmd in nvim tmux bat; do
+  [[ -L $arch_home/bin/$cmd && -L $arch_home/.local/bin/$cmd && -x $arch_home/bin/$cmd ]]
+done
+for cmd in lazygit k9s fzf fastfetch rg tree-sitter go gofmt; do
+  [[ ! -e $arch_home/bin/$cmd && ! -L $arch_home/bin/$cmd ]]
+done
+[[ -x $arch_home/.opencode/bin/opencode ]]
+echo 'PASS: Arch prefers pacman, falls back to tarball when missing, keeps nvim/tmux/opencode tarball-native'

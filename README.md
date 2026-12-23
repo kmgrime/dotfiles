@@ -18,9 +18,9 @@ Open a new Zsh session after installation. In an existing Zsh pane, run
 
 | Programs | Installation and updates |
 | --- | --- |
-| Ghostty, tmux, Zsh, Git, GCC, Lua, tree, Helm and prerequisites | Configured DNF (Fedora), APT (Ubuntu/Debian) or pacman (Arch) repositories, where available |
-| Neovim, lazygit, k9s, fzf, bat, Fastfetch, ripgrep (`rg`), Tree-sitter | Latest stable GitHub releases |
-| Go and gofmt | Stable Linux archive from go.dev |
+| Ghostty, Zsh, Git, GCC, Lua, tree, Helm and prerequisites | Configured DNF (Fedora), APT (Ubuntu/Debian) or pacman (Arch) repositories, where available |
+| Neovim, tmux | Latest stable GitHub tarballs (`neovim/neovim`, `tmux/tmux-builds`) |
+| lazygit, k9s, fzf, bat, Fastfetch, ripgrep (`rg`), Tree-sitter, Go | `pacman` on Arch Linux when available (tarball fallback if unavailable); GitHub / go.dev archives on other Linux distros |
 | OpenCode | Verified v2 CLI from opencode.ai if missing; `opencode upgrade` on update |
 | Existing Flatpak apps | `flatpak update` when Flatpak is installed |
 

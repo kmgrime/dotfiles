@@ -5,7 +5,32 @@ set -euo pipefail
 mode=${1:-}
 case $mode in install|update|links|check) ;; *) exit 2 ;; esac
 bin="$HOME/.local/bin"
-tools=(nvim lazygit k9s fzf bat fastfetch rg tree-sitter go)
+os=$(uname -s)
+if [[ $os == Linux ]]; then os=$(sed -n 's/^ID=//p' /etc/os-release | tr -d '"'); fi
+
+pacman_pkg() {
+  case $1 in
+    rg) echo ripgrep ;;
+    tree-sitter) echo tree-sitter-cli ;;
+    *) echo "$1" ;;
+  esac
+}
+
+# Only Neovim, tmux and OpenCode stay tarball-native on Arch; other tools prefer
+# pacman when available and fall back to tarballs otherwise.
+native_tools=(nvim tmux)
+optional_tools=(lazygit k9s fzf bat fastfetch rg tree-sitter go)
+tools=("${native_tools[@]}")
+if [[ $os == arch ]]; then
+  for candidate in "${optional_tools[@]}"; do
+    pkg=$(pacman_pkg "$candidate")
+    if ! pacman -Qq "$pkg" >/dev/null 2>&1 && ! pacman -Si "$pkg" >/dev/null 2>&1; then
+      tools+=("$candidate")
+    fi
+  done
+else
+  tools+=("${optional_tools[@]}")
+fi
 
 case $(uname -m) in
   x86_64|amd64)
@@ -37,6 +62,7 @@ release() {
   local json variant
   case $tool in
     nvim) github neovim/neovim "nvim-linux-$cpu.tar.gz" ;;
+    tmux) github tmux/tmux-builds "tmux-VERSION-linux-$cpu.tar.gz" ;;
     lazygit) github jesseduffield/lazygit "lazygit_VERSION_linux_$cpu.tar.gz" ;;
     k9s) github derailed/k9s "k9s_Linux_$arch.tar.gz" ;;
     fzf) github junegunn/fzf "fzf-VERSION-linux_$arch.tar.gz" ;;
@@ -63,7 +89,11 @@ release() {
       url=$(jq -er --arg file "$asset" '.metadata.files[$file].url' <<< "$json")
       [[ $url == https://opencode.ai/* ]] || die 'unexpected CLI download URL' ;;
   esac
-  [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'invalid stable version'
+  if [[ $tool == tmux ]]; then
+    [[ $version =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?[a-z]?$ ]] || die 'invalid stable version'
+  else
+    [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'invalid stable version'
+  fi
   [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid SHA-256 for $asset"
 }
 
@@ -73,9 +103,14 @@ tool_version() {
     go) text=$(GOTOOLCHAIN=local "$1" version) || return 1 ;;
     k9s) text=$(NO_COLOR=1 "$1" version --short | awk '$1 == "Version" {print $2}') || return 1 ;;
     lazygit) text=$("$1" --version) || return 1; text=${text#*version=} ;;
+    tmux) text=$("$1" -V) || return 1 ;;
     *) text=$("$1" --version) || return 1 ;;
   esac
-  [[ $text =~ ([0-9]+\.[0-9]+\.[0-9]+)([[:space:],]|$) ]] || die "unrecognized version from $1"
+  if [[ $tool == tmux ]]; then
+    [[ $text =~ ([0-9]+\.[0-9]+(\.[0-9]+)?[a-z]?)([[:space:],]|$) ]] || die "unrecognized version from $1"
+  else
+    [[ $text =~ ([0-9]+\.[0-9]+\.[0-9]+)([[:space:],]|$) ]] || die "unrecognized version from $1"
+  fi
   printf '%s\n' "${BASH_REMATCH[1]}"
 }
 
@@ -131,7 +166,7 @@ check_destination() {
   if [[ -L $dst ]]; then
     [[ $(readlink "$dst") == "$HOME/.local/opt/$tool"/linux-*/bin/"$1" ]] || die "keeping unrelated link: $dst"
   elif [[ -e $dst ]]; then
-    [[ $1 == k9s && -f $dst && -x $dst ]] || die "keeping existing file: $dst"
+    [[ ($1 == k9s || $1 == tmux) && -f $dst && -x $dst ]] || die "keeping existing file: $dst"
   fi
   if [[ -e $shortcut || -L $shortcut ]]; then
     [[ -L $shortcut && $(readlink "$shortcut") == "$dst" ]] || die "keeping existing path: $shortcut"
