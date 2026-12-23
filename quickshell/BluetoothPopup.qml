@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Bluetooth
 import "core"
 
@@ -9,6 +10,7 @@ BarPopup {
     popupWidth: 310
 
     readonly property var adapter: Bluetooth.defaultAdapter
+    readonly property bool blocked: Boolean(adapter && adapter.state === BluetoothAdapterState.Blocked)
 
     onOpenChanged: {
         if (!open && adapter && adapter.discovering) {
@@ -102,7 +104,12 @@ BarPopup {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        if (root.adapter) root.adapter.enabled = !root.adapter.enabled
+                        if (!root.adapter) return
+                        if (root.blocked) {
+                            Quickshell.execDetached(["rfkill", "unblock", "bluetooth"])
+                        } else {
+                            root.adapter.enabled = !root.adapter.enabled
+                        }
                     }
                 }
             }
@@ -196,6 +203,7 @@ BarPopup {
             visible: !root.adapter || !root.adapter.enabled || root.sortedDevices.length === 0
             text: {
                 if (!root.adapter) return "No Bluetooth adapter found"
+                if (root.blocked) return "Bluetooth is blocked by rfkill — click the switch to unblock"
                 if (!root.adapter.enabled) return "Bluetooth is turned off"
                 return "No devices found — click Scan"
             }

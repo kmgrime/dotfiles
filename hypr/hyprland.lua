@@ -13,6 +13,21 @@ hl.monitor({
 })
 
 hl.monitor({
+    output    = "DP-2",
+    mode      = "2560x1440@300",
+    position  = "0x560",
+    scale     = 1,
+})
+
+hl.monitor({
+    output    = "DP-4",
+    mode      = "preferred",
+    position  = "-1440x0",
+    scale     = 1,
+    transform = 3,
+})
+
+hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
@@ -31,8 +46,7 @@ local menu     = "qs ipc call launcher toggle"
 -------------------
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("sh -c 'dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE DISPLAY && systemctl --user start hyprland-session.target'")
-    hl.exec_cmd("sh -c '[ -x /usr/libexec/hyprpolkitagent ] && exec /usr/libexec/hyprpolkitagent || exec /usr/lib/hyprpolkitagent'")
+    hl.exec_cmd("sh -c 'dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE DISPLAY && systemctl --user start hyprland-session.target hyprpolkitagent.service'")
     hl.exec_cmd("qs")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("hypridle")
@@ -230,6 +244,19 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
 
+-- Keep numbered workspaces on the primary monitor only.
+for i = 1, 10 do
+    hl.workspace_rule({ workspace = tostring(i), monitor = "DP-2" })
+end
+
+-- Give the secondary monitor a single persistent placeholder workspace.
+hl.workspace_rule({
+    workspace  = "name:secondary",
+    monitor    = "DP-4",
+    default    = true,
+    persistent = true,
+})
+
 hl.window_rule({
     name           = "suppress-maximize-events",
     match          = { class = ".*" },
@@ -255,6 +282,104 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+hl.window_rule({
+    name  = "float-lutris",
+    match = { class = "^(net\\.lutris\\.Lutris|lutris)$" },
+    float = true,
+})
+
+hl.window_rule({
+    name  = "float-battlenet",
+    match = { class = "^[Bb]attle\\.net\\.exe$" },
+    float = true,
+})
+
+hl.window_rule({
+    name       = "wow-fullscreen",
+    match      = { class = "^[Ww]ow\\.exe$" },
+    fullscreen = true,
+})
+
+-- Hide Battle.net while a WoW client is running, then restore it when WoW closes.
+-- Hyprland has no minimize action for Wayland windows, so use a hidden special workspace.
+local battlenet_restore_workspace = nil
+
+local function is_wow_window(win)
+    return win and (win.class or ""):lower() == "wow.exe"
+end
+
+local function get_battlenet_windows()
+    local found = {}
+    for _, win in ipairs(hl.get_windows()) do
+        if (win.class or ""):lower() == "battle.net.exe" then
+            found[#found + 1] = win
+        end
+    end
+    return found
+end
+
+local function any_wow_running(except_address)
+    for _, win in ipairs(hl.get_windows()) do
+        if is_wow_window(win) and win.address ~= except_address then
+            return true
+        end
+    end
+    return false
+end
+
+local function hide_battlenet()
+    for _, win in ipairs(get_battlenet_windows()) do
+        local ws = win.workspace
+        local wsname = ws and ws.name or nil
+        if wsname and not wsname:match("^special:") then
+            battlenet_restore_workspace = wsname
+        end
+        if wsname ~= "special:battlenet" then
+            hl.dispatch(hl.dsp.window.move({
+                window    = win,
+                workspace = "special:battlenet",
+                follow    = false,
+            }))
+        end
+    end
+end
+
+local function restore_battlenet(closed_address)
+    if any_wow_running(closed_address) then
+        return
+    end
+    local target = battlenet_restore_workspace or "3"
+    for _, win in ipairs(get_battlenet_windows()) do
+        local ws = win.workspace
+        if ws and ws.name == "special:battlenet" then
+            hl.dispatch(hl.dsp.window.move({
+                window    = win,
+                workspace = target,
+                follow    = false,
+            }))
+        end
+    end
+    battlenet_restore_workspace = nil
+end
+
+hl.on("window.open", function(win)
+    if is_wow_window(win) then
+        hide_battlenet()
+    end
+end)
+
+hl.on("window.class", function(win)
+    if is_wow_window(win) then
+        hide_battlenet()
+    end
+end)
+
+hl.on("window.close", function(win)
+    if is_wow_window(win) then
+        restore_battlenet(win.address)
+    end
+end)
 
 -- Disable fade animation on slurp selection overlay so grim never captures a fading tint
 hl.layer_rule({

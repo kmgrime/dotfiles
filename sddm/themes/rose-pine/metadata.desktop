@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=Rose Pine
+Description=Clean Qt6 Rose Pine SDDM theme with clickable user list
+Author=Custom
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=rose-pine
+Theme-API=2.0
+QtVersion=6

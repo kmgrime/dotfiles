@@ -1,0 +1,25 @@
+#!/bin/sh
+# SDDM X11 setup: set clean arrow cursor + Rose Pine root background,
+# and match Hyprland's primary/secondary monitor layout and refresh rates.
+if command -v xsetroot >/dev/null 2>&1; then
+    xsetroot -cursor_name left_ptr -solid "#191724"
+fi
+
+if command -v xrandr >/dev/null 2>&1; then
+    CONNECTED=$(xrandr --query | awk '/ connected/{print $1}')
+    if echo "$CONNECTED" | grep -qx "DP-2"; then
+        if echo "$CONNECTED" | grep -qx "DP-4"; then
+            xrandr --output DP-2 --primary --mode 2560x1440 --rate 300 --pos 1440x560 --rotate normal \
+                   --output DP-4 --mode 2560x1440 --rate 160 --pos 0x0 --rotate right \
+                || xrandr --output DP-2 --primary --auto --pos 1440x560 --rotate normal \
+                          --output DP-4 --auto --pos 0x0 --rotate right
+        else
+            xrandr --output DP-2 --primary --mode 2560x1440 --rate 300 --rotate normal \
+                || xrandr --output DP-2 --primary --auto --rotate normal
+        fi
+    fi
+fi
+
+if command -v xsetroot >/dev/null 2>&1; then
+    xsetroot -cursor_name left_ptr -solid "#191724"
+fi

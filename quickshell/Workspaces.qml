@@ -14,7 +14,7 @@ RowLayout {
         const list = []
         for (let i = 0; i < all.length; i++) {
             const ws = all[i]
-            if (!ws || ws.id <= 0) continue
+            if (!ws || typeof ws.id !== "number" || ws.id <= 0) continue
             if (root.monitor && ws.monitor && ws.monitor !== root.monitor) continue
             list.push(ws)
         }

@@ -73,6 +73,10 @@ packages (Hyprland 0.57+ Lua config, Quickshell 0.3+ bar/launcher/OSD/lockscreen
   `sudo systemctl enable --now NetworkManager bluetooth power-profiles-daemon`.
 - **Wallpaper:** Place or symlink your wallpaper at `~/.config/background` (used
   by both `hyprpaper` and `quickshell-lock`).
+- **SDDM login screen (optional, Arch & Fedora):** Run `./sddm/install.sh`
+  (or `./sddm/install.sh --enable` to switch `display-manager.service`) to
+  install the Qt6 Rose Pine SDDM theme (`sddm/`), `~/.config/background`
+  wallpaper, cursor setup (`xorg-xsetroot`), and monitor layout (`Xsetup`).
 
 Run `bash tests/linux.sh` for an offline test with a temporary home, local
 release fixtures and simulated package managers.
